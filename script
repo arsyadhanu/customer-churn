@@ -1,0 +1,731 @@
+R version 4.5.2 (2025-10-31 ucrt) -- "[Not] Part in a Rumble"
+Copyright (C) 2025 The R Foundation for Statistical Computing
+Platform: x86_64-w64-mingw32/x64
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> install.packages("C50")
+Installing package into ‘C:/Users/arsya/AppData/Local/R/win-library/4.5’
+(as ‘lib’ is unspecified)
+--- Please select a CRAN mirror for use in this session ---
+trying URL 'https://cran.usk.ac.id/bin/windows/contrib/4.5/C50_0.2.0.zip'
+Content type 'application/zip' length 341074 bytes (333 KB)
+downloaded 333 KB
+
+package ‘C50’ successfully unpacked and MD5 sums checked
+
+The downloaded binary packages are in
+        C:\Users\arsya\AppData\Local\Temp\Rtmpu2v64g\downloaded_packages
+> install.packages("caret")
+Installing package into ‘C:/Users/arsya/AppData/Local/R/win-library/4.5’
+(as ‘lib’ is unspecified)
+trying URL 'https://cran.usk.ac.id/bin/windows/contrib/4.5/caret_7.0-1.zip'
+Content type 'application/zip' length 3603971 bytes (3.4 MB)
+downloaded 3.4 MB
+
+package ‘caret’ successfully unpacked and MD5 sums checked
+
+The downloaded binary packages are in
+        C:\Users\arsya\AppData\Local\Temp\Rtmpu2v64g\downloaded_packages
+> install.packages("rpart.plot")
+Installing package into ‘C:/Users/arsya/AppData/Local/R/win-library/4.5’
+(as ‘lib’ is unspecified)
+trying URL 'https://cran.usk.ac.id/bin/windows/contrib/4.5/rpart.plot_3.1.4.zip'
+Content type 'application/zip' length 1018652 bytes (994 KB)
+downloaded 994 KB
+
+package ‘rpart.plot’ successfully unpacked and MD5 sums checked
+
+The downloaded binary packages are in
+        C:\Users\arsya\AppData\Local\Temp\Rtmpu2v64g\downloaded_packages
+> library(C50)
+Warning message:
+package ‘C50’ was built under R version 4.5.3 
+> library(caret)
+Loading required package: ggplot2
+Loading required package: lattice
+Warning messages:
+1: package ‘caret’ was built under R version 4.5.3 
+2: package ‘ggplot2’ was built under R version 4.5.3 
+> library(rpart.plot)
+Loading required package: rpart
+Warning message:
+package ‘rpart.plot’ was built under R version 4.5.3 
+> data <- read.csv("online_retail_customer_churn(in).csv")
+Error in file(file, "rt") : cannot open the connection
+In addition: Warning message:
+In file(file, "rt") :
+  cannot open file 'online_retail_customer_churn(in).csv': No such file or directory
+> data <- read.csv(file.choose())
+> head(data)
+  Customer_ID Age Gender Annual_Income Total_Spend Years_as_Customer Num_of_Purchases Average_Transaction_Amount Num_of_Returns Num_of_Support_Contacts Satisfaction_Score Last_Purchase_Days_Ago Email_Opt_In
+1           1  62  Other         45.15     5892.58                 5               22                     453.80              2                       0                  3                    129         TRUE
+2           2  65   Male         79.51     9025.47                13               77                      22.90              2                       2                  3                    227        FALSE
+3           3  18   Male         29.19      618.83                13               71                      50.53              5                       2                  2                    283        FALSE
+4           4  21  Other         79.63     9110.30                 3               33                     411.83              5                       3                  5                    226         TRUE
+5           5  21  Other         77.66     5390.88                15               43                     101.19              3                       0                  5                    242        FALSE
+6           6  57   Male        190.43      255.19                19               85                     417.78              5                       1                  4                    130        FALSE
+  Promotion_Response Target_Churn
+1          Responded         TRUE
+2          Responded        FALSE
+3          Responded         TRUE
+4            Ignored         TRUE
+5       Unsubscribed        FALSE
+6       Unsubscribed        FALSE
+> data$Customer_ID <- NULL
+> data$Target_Churn <- as.factor(data$Target_Churn)
+> str(data)
+'data.frame':   1000 obs. of  14 variables:
+ $ Age                       : int  62 65 18 21 21 57 27 37 39 68 ...
+ $ Gender                    : chr  "Other" "Male" "Male" "Other" ...
+ $ Annual_Income             : num  45.1 79.5 29.2 79.6 77.7 ...
+ $ Total_Spend               : num  5893 9025 619 9110 5391 ...
+ $ Years_as_Customer         : int  5 13 13 3 15 19 3 4 1 17 ...
+ $ Num_of_Purchases          : int  22 77 71 33 43 85 77 87 21 34 ...
+ $ Average_Transaction_Amount: num  453.8 22.9 50.5 411.8 101.2 ...
+ $ Num_of_Returns            : int  2 2 5 5 3 5 0 3 9 6 ...
+ $ Num_of_Support_Contacts   : int  0 2 2 3 0 1 3 4 2 1 ...
+ $ Satisfaction_Score        : int  3 3 2 5 5 4 1 3 4 2 ...
+ $ Last_Purchase_Days_Ago    : int  129 227 283 226 242 130 61 224 126 171 ...
+ $ Email_Opt_In              : logi  TRUE FALSE FALSE TRUE FALSE FALSE ...
+ $ Promotion_Response        : chr  "Responded" "Responded" "Responded" "Ignored" ...
+ $ Target_Churn              : Factor w/ 2 levels "FALSE","TRUE": 2 1 2 2 1 1 1 1 2 1 ...
+> summary(data)
+      Age           Gender          Annual_Income     Total_Spend      Years_as_Customer Num_of_Purchases Average_Transaction_Amount Num_of_Returns  Num_of_Support_Contacts Satisfaction_Score
+ Min.   :18.00   Length:1000        Min.   : 20.01   Min.   :  108.9   Min.   : 1.000    Min.   : 1.00    Min.   : 10.46             Min.   :0.000   Min.   :0.000           Min.   :1.000     
+ 1st Qu.:30.00   Class :character   1st Qu.: 67.80   1st Qu.: 2678.7   1st Qu.: 5.000    1st Qu.:25.00    1st Qu.:139.68             1st Qu.:2.000   1st Qu.:1.000           1st Qu.:2.000     
+ Median :43.00   Mode  :character   Median :114.14   Median : 4986.2   Median : 9.000    Median :49.00    Median :270.10             Median :5.000   Median :2.000           Median :3.000     
+ Mean   :43.27                      Mean   :111.96   Mean   : 5080.8   Mean   : 9.727    Mean   :49.46    Mean   :266.88             Mean   :4.612   Mean   :1.934           Mean   :2.974     
+ 3rd Qu.:56.00                      3rd Qu.:158.45   3rd Qu.: 7606.5   3rd Qu.:14.000    3rd Qu.:74.00    3rd Qu.:401.60             3rd Qu.:7.000   3rd Qu.:3.000           3rd Qu.:4.000     
+ Max.   :69.00                      Max.   :199.73   Max.   : 9999.6   Max.   :19.000    Max.   :99.00    Max.   :499.57             Max.   :9.000   Max.   :4.000           Max.   :5.000     
+ Last_Purchase_Days_Ago Email_Opt_In    Promotion_Response Target_Churn
+ Min.   :  1.0          Mode :logical   Length:1000        FALSE:474   
+ 1st Qu.: 93.0          FALSE:471       Class :character   TRUE :526   
+ Median :180.5          TRUE :529       Mode  :character               
+ Mean   :182.9                                                         
+ 3rd Qu.:274.0                                                         
+ Max.   :364.0                                                         
+> set.seed(123)
+> trainIndex <- createDataPartition(data$Target_Churn, p = 0.8, list = FALSE)
+> trainData <- data[trainIndex, ]
+> testData <- data[-trainIndex, ]
+> model <- C5.0(Target_Churn ~ ., data = trainData, trials = 10)
+Error in UseMethod("QuinlanAttributes") : 
+  no applicable method for 'QuinlanAttributes' applied to an object of class "logical"
+> model <- C5.0(Target_Churn ~ ., data = trainData)
+Error in UseMethod("QuinlanAttributes") : 
+  no applicable method for 'QuinlanAttributes' applied to an object of class "logical"
+> trainData[] <- lapply(trainData, function(x) {
++   if (is.logical(x)) as.factor(x) else x
++ })
+> 
+> testData[] <- lapply(testData, function(x) {
++   if (is.logical(x)) as.factor(x) else x
++ })
+> trainData$Target_Churn <- as.factor(trainData$Target_Churn)
+> testData$Target_Churn <- as.factor(testData$Target_Churn)
+> model <- C5.0(Target_Churn ~ ., data = trainData)
+> summary(model)
+
+Call:
+C5.0.formula(formula = Target_Churn ~ ., data = trainData)
+
+
+C5.0 [Release 2.07 GPL Edition]         Fri Apr 17 09:24:30 2026
+-------------------------------
+
+Class specified by attribute `outcome'
+
+Read 801 cases (14 attributes) from undefined.data
+
+Decision tree:
+
+Gender = Male:
+:...Email_Opt_In = FALSE:
+:   :...Num_of_Support_Contacts > 2:
+:   :   :...Satisfaction_Score <= 4:
+:   :   :   :...Average_Transaction_Amount <= 481.18: FALSE (36/9)
+:   :   :   :   Average_Transaction_Amount > 481.18: TRUE (3)
+:   :   :   Satisfaction_Score > 4:
+:   :   :   :...Age <= 59: TRUE (7)
+:   :   :       Age > 59: FALSE (2)
+:   :   Num_of_Support_Contacts <= 2:
+:   :   :...Num_of_Purchases <= 22: TRUE (17/1)
+:   :       Num_of_Purchases > 22:
+:   :       :...Promotion_Response = Unsubscribed:
+:   :           :...Satisfaction_Score <= 2: FALSE (5)
+:   :           :   Satisfaction_Score > 2: TRUE (18/5)
+:   :           Promotion_Response = Ignored:
+:   :           :...Years_as_Customer > 12: TRUE (8)
+:   :           :   Years_as_Customer <= 12:
+:   :           :   :...Average_Transaction_Amount <= 104.27: TRUE (2)
+:   :           :       Average_Transaction_Amount > 104.27:
+:   :           :       :...Age <= 32: TRUE (3/1)
+:   :           :           Age > 32: FALSE (7)
+:   :           Promotion_Response = Responded:
+:   :           :...Satisfaction_Score > 4: FALSE (5/1)
+:   :               Satisfaction_Score <= 4:
+:   :               :...Num_of_Purchases <= 36: FALSE (2)
+:   :                   Num_of_Purchases > 36:
+:   :                   :...Satisfaction_Score <= 3: TRUE (8)
+:   :                       Satisfaction_Score > 3:
+:   :                       :...Total_Spend <= 3891.6: TRUE (3)
+:   :                           Total_Spend > 3891.6: FALSE (2)
+:   Email_Opt_In = TRUE:
+:   :...Promotion_Response = Unsubscribed:
+:       :...Num_of_Returns <= 5:
+:       :   :...Age <= 54: FALSE (23/3)
+:       :   :   Age > 54:
+:       :   :   :...Num_of_Returns <= 2: TRUE (4)
+:       :   :       Num_of_Returns > 2: FALSE (4/1)
+:       :   Num_of_Returns > 5:
+:       :   :...Satisfaction_Score > 3: TRUE (7)
+:       :       Satisfaction_Score <= 3:
+:       :       :...Annual_Income > 183.17: FALSE (4)
+:       :           Annual_Income <= 183.17:
+:       :           :...Annual_Income <= 74.95: FALSE (2)
+:       :               Annual_Income > 74.95: TRUE (5)
+:       Promotion_Response = Ignored:
+:       :...Num_of_Returns <= 3:
+:       :   :...Satisfaction_Score <= 4: TRUE (11/1)
+:       :   :   Satisfaction_Score > 4: FALSE (3)
+:       :   Num_of_Returns > 3:
+:       :   :...Num_of_Support_Contacts <= 2: FALSE (9)
+:       :       Num_of_Support_Contacts > 2:
+:       :       :...Satisfaction_Score <= 2: FALSE (4)
+:       :           Satisfaction_Score > 2:
+:       :           :...Years_as_Customer <= 12: TRUE (5)
+:       :               Years_as_Customer > 12: FALSE (4/1)
+:       Promotion_Response = Responded:
+:       :...Num_of_Returns > 8: FALSE (3)
+:           Num_of_Returns <= 8:
+:           :...Average_Transaction_Amount > 366.16:
+:               :...Num_of_Support_Contacts <= 1: FALSE (4)
+:               :   Num_of_Support_Contacts > 1:
+:               :   :...Num_of_Purchases <= 50: TRUE (5/1)
+:               :       Num_of_Purchases > 50: FALSE (5/1)
+:               Average_Transaction_Amount <= 366.16:
+:               :...Satisfaction_Score <= 1: TRUE (8)
+:                   Satisfaction_Score > 1:
+:                   :...Satisfaction_Score <= 2: FALSE (3)
+:                       Satisfaction_Score > 2:
+:                       :...Satisfaction_Score > 4: FALSE (8/2)
+:                           Satisfaction_Score <= 4:
+:                           :...Annual_Income > 179.68: FALSE (3)
+:                               Annual_Income <= 179.68:
+:                               :...Last_Purchase_Days_Ago <= 32: FALSE (2)
+:                                   Last_Purchase_Days_Ago > 32: TRUE (19/3)
+Gender = Female:
+:...Promotion_Response = Responded:
+:   :...Annual_Income <= 196.48: TRUE (88/38)
+:   :   Annual_Income > 196.48: FALSE (6)
+:   Promotion_Response = Ignored:
+:   :...Num_of_Support_Contacts <= 0:
+:   :   :...Num_of_Returns <= 0: FALSE (2)
+:   :   :   Num_of_Returns > 0: TRUE (21/4)
+:   :   Num_of_Support_Contacts > 0:
+:   :   :...Email_Opt_In = FALSE:
+:   :       :...Num_of_Purchases > 83: FALSE (4)
+:   :       :   Num_of_Purchases <= 83:
+:   :       :   :...Total_Spend <= 9750.39: TRUE (25/7)
+:   :       :       Total_Spend > 9750.39: FALSE (3)
+:   :       Email_Opt_In = TRUE:
+:   :       :...Num_of_Support_Contacts <= 2:
+:   :           :...Num_of_Support_Contacts > 1: FALSE (6)
+:   :           :   Num_of_Support_Contacts <= 1:
+:   :           :   :...Average_Transaction_Amount <= 271.31: TRUE (5/1)
+:   :           :       Average_Transaction_Amount > 271.31: FALSE (6/1)
+:   :           Num_of_Support_Contacts > 2:
+:   :           :...Satisfaction_Score <= 4: TRUE (3)
+:   :               Satisfaction_Score > 4:
+:   :               :...Annual_Income <= 130.58: FALSE (4)
+:   :                   Annual_Income > 130.58: TRUE (3)
+:   Promotion_Response = Unsubscribed:
+:   :...Annual_Income <= 36.71: FALSE (9)
+:       Annual_Income > 36.71:
+:       :...Num_of_Support_Contacts <= 0:
+:           :...Satisfaction_Score <= 3: FALSE (9/1)
+:           :   Satisfaction_Score > 3:
+:           :   :...Num_of_Returns <= 4: FALSE (2)
+:           :       Num_of_Returns > 4: TRUE (4)
+:           Num_of_Support_Contacts > 0:
+:           :...Email_Opt_In = FALSE: TRUE (32/11)
+:               Email_Opt_In = TRUE:
+:               :...Total_Spend > 8889.86: TRUE (6)
+:                   Total_Spend <= 8889.86:
+:                   :...Age <= 45:
+:                       :...Years_as_Customer <= 4: FALSE (4)
+:                       :   Years_as_Customer > 4:
+:                       :   :...Num_of_Returns <= 8: TRUE (14/1)
+:                       :       Num_of_Returns > 8: FALSE (3/1)
+:                       Age > 45:
+:                       :...Num_of_Returns <= 0: TRUE (2)
+:                           Num_of_Returns > 0:
+:                           :...Total_Spend <= 6377.72: FALSE (10)
+:                               Total_Spend > 6377.72: [S1]
+Gender = Other:
+:...Years_as_Customer <= 5:
+    :...Annual_Income > 183.49: FALSE (7)
+    :   Annual_Income <= 183.49:
+    :   :...Num_of_Support_Contacts > 1: TRUE (38/3)
+    :       Num_of_Support_Contacts <= 1:
+    :       :...Years_as_Customer > 4: TRUE (3)
+    :           Years_as_Customer <= 4:
+    :           :...Total_Spend <= 2667.48: TRUE (8/1)
+    :               Total_Spend > 2667.48:
+    :               :...Annual_Income <= 33.07: TRUE (2)
+    :                   Annual_Income > 33.07:
+    :                   :...Num_of_Support_Contacts > 0: FALSE (7)
+    :                       Num_of_Support_Contacts <= 0:
+    :                       :...Total_Spend <= 6557.34: FALSE (5)
+    :                           Total_Spend > 6557.34: TRUE (2)
+    Years_as_Customer > 5:
+    :...Email_Opt_In = FALSE:
+        :...Promotion_Response = Responded:
+        :   :...Num_of_Returns > 6: FALSE (8/1)
+        :   :   Num_of_Returns <= 6:
+        :   :   :...Num_of_Support_Contacts <= 0:
+        :   :       :...Average_Transaction_Amount <= 293.2: TRUE (3/1)
+        :   :       :   Average_Transaction_Amount > 293.2: FALSE (3)
+        :   :       Num_of_Support_Contacts > 0:
+        :   :       :...Num_of_Support_Contacts <= 3: TRUE (9)
+        :   :           Num_of_Support_Contacts > 3: FALSE (3/1)
+        :   Promotion_Response = Ignored:
+        :   :...Average_Transaction_Amount > 270.56: FALSE (10/1)
+        :   :   Average_Transaction_Amount <= 270.56:
+        :   :   :...Age <= 34: TRUE (5)
+        :   :       Age > 34:
+        :   :       :...Num_of_Returns <= 2: TRUE (2)
+        :   :           Num_of_Returns > 2: FALSE (4)
+        :   Promotion_Response = Unsubscribed:
+        :   :...Num_of_Returns <= 1: FALSE (7)
+        :       Num_of_Returns > 1:
+        :       :...Total_Spend > 7928.65: FALSE (5)
+        :           Total_Spend <= 7928.65:
+        :           :...Annual_Income <= 68.37: TRUE (5)
+        :               Annual_Income > 68.37:
+        :               :...Satisfaction_Score <= 2: TRUE (6/1)
+        :                   Satisfaction_Score > 2:
+        :                   :...Age <= 36: FALSE (4)
+        :                       Age > 36:
+        :                       :...Age <= 41: TRUE (2)
+        :                           Age > 41: FALSE (5/1)
+        Email_Opt_In = TRUE:
+        :...Promotion_Response = Unsubscribed:
+            :...Satisfaction_Score > 2:
+            :   :...Total_Spend <= 1167.71: FALSE (2)
+            :   :   Total_Spend > 1167.71: TRUE (20/3)
+            :   Satisfaction_Score <= 2:
+            :   :...Annual_Income <= 56.75: FALSE (4)
+            :       Annual_Income > 56.75:
+            :       :...Num_of_Purchases <= 51: FALSE (6/1)
+            :           Num_of_Purchases > 51: TRUE (7)
+            Promotion_Response = Ignored:
+            :...Last_Purchase_Days_Ago > 176:
+            :   :...Satisfaction_Score <= 4: TRUE (13/1)
+            :   :   Satisfaction_Score > 4: FALSE (3/1)
+            :   Last_Purchase_Days_Ago <= 176:
+            :   :...Age > 39: FALSE (9)
+            :       Age <= 39:
+            :       :...Num_of_Returns <= 5: FALSE (3)
+            :           Num_of_Returns > 5: TRUE (2)
+            Promotion_Response = Responded:
+            :...Num_of_Returns <= 0: FALSE (4)
+                Num_of_Returns > 0:
+                :...Satisfaction_Score > 4: TRUE (6/1)
+                    Satisfaction_Score <= 4:
+                    :...Years_as_Customer <= 11: FALSE (7)
+                        Years_as_Customer > 11:
+                        :...Years_as_Customer > 18: FALSE (2)
+                            Years_as_Customer <= 18:
+                            :...Age > 57: FALSE (2)
+                                Age <= 57:
+                                :...Average_Transaction_Amount <= 274.89: TRUE (6)
+                                    Average_Transaction_Amount > 274.89:
+                                    :...Num_of_Purchases <= 76: TRUE (2)
+                                        Num_of_Purchases > 76: FALSE (2)
+
+SubTree [S1]
+
+Average_Transaction_Amount <= 300.67: TRUE (2)
+Average_Transaction_Amount > 300.67: FALSE (2)
+
+
+Evaluation on training data (801 cases):
+
+            Decision Tree   
+          ----------------  
+          Size      Errors  
+
+           107  112(14.0%)   <<
+
+
+           (a)   (b)    <-classified as
+          ----  ----
+           295    85    (a): class FALSE
+            27   394    (b): class TRUE
+
+
+        Attribute usage:
+
+        100.00% Gender
+         82.90% Promotion_Response
+         73.41% Email_Opt_In
+         52.31% Num_of_Support_Contacts
+         43.20% Annual_Income
+         38.58% Num_of_Returns
+         37.83% Years_as_Customer
+         37.83% Satisfaction_Score
+         19.98% Average_Transaction_Amount
+         18.60% Total_Spend
+         17.35% Num_of_Purchases
+         16.85% Age
+          6.37% Last_Purchase_Days_Ago
+
+
+Time: 0.0 secs
+
+> model$rules
+[1] ""
+> str(trainData)
+'data.frame':   801 obs. of  14 variables:
+ $ Age                       : int  18 21 57 27 37 39 68 54 41 24 ...
+ $ Gender                    : chr  "Male" "Other" "Male" "Male" ...
+ $ Annual_Income             : num  29.2 77.7 190.4 172.1 88.9 ...
+ $ Total_Spend               : num  619 5391 255 3513 7271 ...
+ $ Years_as_Customer         : int  13 15 19 3 4 1 17 15 4 1 ...
+ $ Num_of_Purchases          : int  71 43 85 77 87 21 34 33 10 60 ...
+ $ Average_Transaction_Amount: num  50.5 101.2 417.8 316.2 63.6 ...
+ $ Num_of_Returns            : int  5 3 5 0 3 9 6 9 0 2 ...
+ $ Num_of_Support_Contacts   : int  2 0 1 3 4 2 1 1 0 1 ...
+ $ Satisfaction_Score        : int  2 5 4 1 3 4 2 2 2 5 ...
+ $ Last_Purchase_Days_Ago    : int  283 242 130 61 224 126 171 92 213 276 ...
+ $ Email_Opt_In              : Factor w/ 2 levels "FALSE","TRUE": 1 1 1 2 1 2 2 2 1 1 ...
+ $ Promotion_Response        : chr  "Responded" "Unsubscribed" "Unsubscribed" "Unsubscribed" ...
+ $ Target_Churn              : Factor w/ 2 levels "FALSE","TRUE": 2 1 1 1 1 2 1 1 2 1 ...
+> $ Gender             : chr
+Error: unexpected '$' in "$"
+> trainData$Gender <- as.factor(trainData$Gender)
+> trainData$Promotion_Response <- as.factor(trainData$Promotion_Response)
+> testData$Gender <- as.factor(testData$Gender)
+> testData$Promotion_Response <- as.factor(testData$Promotion_Response)
+> model <- C5.0(Target_Churn ~ ., data = trainData)
+> summary(model)
+
+Call:
+C5.0.formula(formula = Target_Churn ~ ., data = trainData)
+
+
+C5.0 [Release 2.07 GPL Edition]         Fri Apr 17 09:27:14 2026
+-------------------------------
+
+Class specified by attribute `outcome'
+
+Read 801 cases (14 attributes) from undefined.data
+
+Decision tree:
+
+Gender = Female:
+:...Promotion_Response = Responded:
+:   :...Annual_Income <= 196.48: TRUE (88/38)
+:   :   Annual_Income > 196.48: FALSE (6)
+:   Promotion_Response = Ignored:
+:   :...Num_of_Support_Contacts <= 0:
+:   :   :...Num_of_Returns <= 0: FALSE (2)
+:   :   :   Num_of_Returns > 0: TRUE (21/4)
+:   :   Num_of_Support_Contacts > 0:
+:   :   :...Email_Opt_In = FALSE:
+:   :       :...Num_of_Purchases > 83: FALSE (4)
+:   :       :   Num_of_Purchases <= 83:
+:   :       :   :...Total_Spend <= 9750.39: TRUE (25/7)
+:   :       :       Total_Spend > 9750.39: FALSE (3)
+:   :       Email_Opt_In = TRUE:
+:   :       :...Num_of_Support_Contacts <= 2:
+:   :           :...Num_of_Support_Contacts > 1: FALSE (6)
+:   :           :   Num_of_Support_Contacts <= 1:
+:   :           :   :...Average_Transaction_Amount <= 271.31: TRUE (5/1)
+:   :           :       Average_Transaction_Amount > 271.31: FALSE (6/1)
+:   :           Num_of_Support_Contacts > 2:
+:   :           :...Satisfaction_Score <= 4: TRUE (3)
+:   :               Satisfaction_Score > 4:
+:   :               :...Annual_Income <= 130.58: FALSE (4)
+:   :                   Annual_Income > 130.58: TRUE (3)
+:   Promotion_Response = Unsubscribed:
+:   :...Annual_Income <= 36.71: FALSE (9)
+:       Annual_Income > 36.71:
+:       :...Num_of_Support_Contacts <= 0:
+:           :...Satisfaction_Score <= 3: FALSE (9/1)
+:           :   Satisfaction_Score > 3:
+:           :   :...Num_of_Returns <= 4: FALSE (2)
+:           :       Num_of_Returns > 4: TRUE (4)
+:           Num_of_Support_Contacts > 0:
+:           :...Email_Opt_In = FALSE: TRUE (32/11)
+:               Email_Opt_In = TRUE:
+:               :...Total_Spend > 8889.86: TRUE (6)
+:                   Total_Spend <= 8889.86:
+:                   :...Age <= 45:
+:                       :...Years_as_Customer <= 4: FALSE (4)
+:                       :   Years_as_Customer > 4:
+:                       :   :...Num_of_Returns <= 8: TRUE (14/1)
+:                       :       Num_of_Returns > 8: FALSE (3/1)
+:                       Age > 45:
+:                       :...Num_of_Returns <= 0: TRUE (2)
+:                           Num_of_Returns > 0:
+:                           :...Total_Spend <= 6377.72: FALSE (10)
+:                               Total_Spend > 6377.72: [S1]
+Gender = Male:
+:...Email_Opt_In = FALSE:
+:   :...Num_of_Support_Contacts > 2:
+:   :   :...Satisfaction_Score <= 4:
+:   :   :   :...Average_Transaction_Amount <= 481.18: FALSE (36/9)
+:   :   :   :   Average_Transaction_Amount > 481.18: TRUE (3)
+:   :   :   Satisfaction_Score > 4:
+:   :   :   :...Age <= 59: TRUE (7)
+:   :   :       Age > 59: FALSE (2)
+:   :   Num_of_Support_Contacts <= 2:
+:   :   :...Num_of_Purchases <= 22: TRUE (17/1)
+:   :       Num_of_Purchases > 22:
+:   :       :...Promotion_Response = Unsubscribed:
+:   :           :...Satisfaction_Score <= 2: FALSE (5)
+:   :           :   Satisfaction_Score > 2: TRUE (18/5)
+:   :           Promotion_Response = Ignored:
+:   :           :...Years_as_Customer > 12: TRUE (8)
+:   :           :   Years_as_Customer <= 12:
+:   :           :   :...Average_Transaction_Amount <= 104.27: TRUE (2)
+:   :           :       Average_Transaction_Amount > 104.27:
+:   :           :       :...Age <= 32: TRUE (3/1)
+:   :           :           Age > 32: FALSE (7)
+:   :           Promotion_Response = Responded:
+:   :           :...Satisfaction_Score > 4: FALSE (5/1)
+:   :               Satisfaction_Score <= 4:
+:   :               :...Num_of_Purchases <= 36: FALSE (2)
+:   :                   Num_of_Purchases > 36:
+:   :                   :...Satisfaction_Score <= 3: TRUE (8)
+:   :                       Satisfaction_Score > 3:
+:   :                       :...Total_Spend <= 3891.6: TRUE (3)
+:   :                           Total_Spend > 3891.6: FALSE (2)
+:   Email_Opt_In = TRUE:
+:   :...Promotion_Response = Ignored:
+:       :...Num_of_Returns <= 3:
+:       :   :...Satisfaction_Score <= 4: TRUE (11/1)
+:       :   :   Satisfaction_Score > 4: FALSE (3)
+:       :   Num_of_Returns > 3:
+:       :   :...Num_of_Support_Contacts <= 2: FALSE (9)
+:       :       Num_of_Support_Contacts > 2:
+:       :       :...Satisfaction_Score <= 2: FALSE (4)
+:       :           Satisfaction_Score > 2:
+:       :           :...Years_as_Customer <= 12: TRUE (5)
+:       :               Years_as_Customer > 12: FALSE (4/1)
+:       Promotion_Response = Unsubscribed:
+:       :...Num_of_Returns <= 5:
+:       :   :...Age <= 54: FALSE (23/3)
+:       :   :   Age > 54:
+:       :   :   :...Num_of_Returns <= 2: TRUE (4)
+:       :   :       Num_of_Returns > 2: FALSE (4/1)
+:       :   Num_of_Returns > 5:
+:       :   :...Satisfaction_Score > 3: TRUE (7)
+:       :       Satisfaction_Score <= 3:
+:       :       :...Annual_Income > 183.17: FALSE (4)
+:       :           Annual_Income <= 183.17:
+:       :           :...Annual_Income <= 74.95: FALSE (2)
+:       :               Annual_Income > 74.95: TRUE (5)
+:       Promotion_Response = Responded:
+:       :...Num_of_Returns > 8: FALSE (3)
+:           Num_of_Returns <= 8:
+:           :...Average_Transaction_Amount > 366.16:
+:               :...Num_of_Support_Contacts <= 1: FALSE (4)
+:               :   Num_of_Support_Contacts > 1:
+:               :   :...Num_of_Purchases <= 50: TRUE (5/1)
+:               :       Num_of_Purchases > 50: FALSE (5/1)
+:               Average_Transaction_Amount <= 366.16:
+:               :...Satisfaction_Score <= 1: TRUE (8)
+:                   Satisfaction_Score > 1:
+:                   :...Satisfaction_Score <= 2: FALSE (3)
+:                       Satisfaction_Score > 2:
+:                       :...Satisfaction_Score > 4: FALSE (8/2)
+:                           Satisfaction_Score <= 4:
+:                           :...Annual_Income > 179.68: FALSE (3)
+:                               Annual_Income <= 179.68:
+:                               :...Last_Purchase_Days_Ago <= 32: FALSE (2)
+:                                   Last_Purchase_Days_Ago > 32: TRUE (19/3)
+Gender = Other:
+:...Years_as_Customer <= 5:
+    :...Annual_Income > 183.49: FALSE (7)
+    :   Annual_Income <= 183.49:
+    :   :...Num_of_Support_Contacts > 1: TRUE (38/3)
+    :       Num_of_Support_Contacts <= 1:
+    :       :...Years_as_Customer > 4: TRUE (3)
+    :           Years_as_Customer <= 4:
+    :           :...Total_Spend <= 2667.48: TRUE (8/1)
+    :               Total_Spend > 2667.48:
+    :               :...Annual_Income <= 33.07: TRUE (2)
+    :                   Annual_Income > 33.07:
+    :                   :...Num_of_Support_Contacts > 0: FALSE (7)
+    :                       Num_of_Support_Contacts <= 0:
+    :                       :...Total_Spend <= 6557.34: FALSE (5)
+    :                           Total_Spend > 6557.34: TRUE (2)
+    Years_as_Customer > 5:
+    :...Email_Opt_In = FALSE:
+        :...Promotion_Response = Ignored:
+        :   :...Average_Transaction_Amount > 270.56: FALSE (10/1)
+        :   :   Average_Transaction_Amount <= 270.56:
+        :   :   :...Age <= 34: TRUE (5)
+        :   :       Age > 34:
+        :   :       :...Num_of_Returns <= 2: TRUE (2)
+        :   :           Num_of_Returns > 2: FALSE (4)
+        :   Promotion_Response = Responded:
+        :   :...Num_of_Returns > 6: FALSE (8/1)
+        :   :   Num_of_Returns <= 6:
+        :   :   :...Num_of_Support_Contacts <= 0:
+        :   :       :...Average_Transaction_Amount <= 293.2: TRUE (3/1)
+        :   :       :   Average_Transaction_Amount > 293.2: FALSE (3)
+        :   :       Num_of_Support_Contacts > 0:
+        :   :       :...Num_of_Support_Contacts <= 3: TRUE (9)
+        :   :           Num_of_Support_Contacts > 3: FALSE (3/1)
+        :   Promotion_Response = Unsubscribed:
+        :   :...Num_of_Returns <= 1: FALSE (7)
+        :       Num_of_Returns > 1:
+        :       :...Total_Spend > 7928.65: FALSE (5)
+        :           Total_Spend <= 7928.65:
+        :           :...Annual_Income <= 68.37: TRUE (5)
+        :               Annual_Income > 68.37:
+        :               :...Satisfaction_Score <= 2: TRUE (6/1)
+        :                   Satisfaction_Score > 2:
+        :                   :...Age <= 36: FALSE (4)
+        :                       Age > 36:
+        :                       :...Age <= 41: TRUE (2)
+        :                           Age > 41: FALSE (5/1)
+        Email_Opt_In = TRUE:
+        :...Promotion_Response = Ignored:
+            :...Last_Purchase_Days_Ago > 176:
+            :   :...Satisfaction_Score <= 4: TRUE (13/1)
+            :   :   Satisfaction_Score > 4: FALSE (3/1)
+            :   Last_Purchase_Days_Ago <= 176:
+            :   :...Age > 39: FALSE (9)
+            :       Age <= 39:
+            :       :...Num_of_Returns <= 5: FALSE (3)
+            :           Num_of_Returns > 5: TRUE (2)
+            Promotion_Response = Unsubscribed:
+            :...Satisfaction_Score > 2:
+            :   :...Total_Spend <= 1167.71: FALSE (2)
+            :   :   Total_Spend > 1167.71: TRUE (20/3)
+            :   Satisfaction_Score <= 2:
+            :   :...Annual_Income <= 56.75: FALSE (4)
+            :       Annual_Income > 56.75:
+            :       :...Num_of_Purchases <= 51: FALSE (6/1)
+            :           Num_of_Purchases > 51: TRUE (7)
+            Promotion_Response = Responded:
+            :...Num_of_Returns <= 0: FALSE (4)
+                Num_of_Returns > 0:
+                :...Satisfaction_Score > 4: TRUE (6/1)
+                    Satisfaction_Score <= 4:
+                    :...Years_as_Customer <= 11: FALSE (7)
+                        Years_as_Customer > 11:
+                        :...Years_as_Customer > 18: FALSE (2)
+                            Years_as_Customer <= 18:
+                            :...Age > 57: FALSE (2)
+                                Age <= 57:
+                                :...Average_Transaction_Amount <= 274.89: TRUE (6)
+                                    Average_Transaction_Amount > 274.89:
+                                    :...Num_of_Purchases <= 76: TRUE (2)
+                                        Num_of_Purchases > 76: FALSE (2)
+
+SubTree [S1]
+
+Average_Transaction_Amount <= 300.67: TRUE (2)
+Average_Transaction_Amount > 300.67: FALSE (2)
+
+
+Evaluation on training data (801 cases):
+
+            Decision Tree   
+          ----------------  
+          Size      Errors  
+
+           107  112(14.0%)   <<
+
+
+           (a)   (b)    <-classified as
+          ----  ----
+           295    85    (a): class FALSE
+            27   394    (b): class TRUE
+
+
+        Attribute usage:
+
+        100.00% Gender
+         82.90% Promotion_Response
+         73.41% Email_Opt_In
+         52.31% Num_of_Support_Contacts
+         43.20% Annual_Income
+         38.58% Num_of_Returns
+         37.83% Years_as_Customer
+         37.83% Satisfaction_Score
+         19.98% Average_Transaction_Amount
+         18.60% Total_Spend
+         17.35% Num_of_Purchases
+         16.85% Age
+          6.37% Last_Purchase_Days_Ago
+
+
+Time: 0.0 secs
+
+> plot(model)
+Error in grid.Call.graphics(C_rect, x$x, x$y, x$width, x$height, resolveHJust(x$just,  : 
+  VECTOR_ELT() can only be applied to a 'list', not a 'character'
+Error in grid.Call(C_setGPar, temp) : 
+  VECTOR_ELT() can only be applied to a 'list', not a 'double'
+> > > library(rpart.plot)
+> rpart.plot(model)
+Error in rpart.plot(model) : Not an rpart object
+> model$rules
+[1] ""
+> install.packages("partykit")
+Installing package into ‘C:/Users/arsya/AppData/Local/R/win-library/4.5’
+(as ‘lib’ is unspecified)
+trying URL 'https://cran.usk.ac.id/bin/windows/contrib/4.5/partykit_1.2-27.zip'
+Content type 'application/zip' length 2448351 bytes (2.3 MB)
+downloaded 2.3 MB
+
+package ‘partykit’ successfully unpacked and MD5 sums checked
+Warning: cannot remove prior installation of package ‘partykit’
+Warning: restored ‘partykit’
+
+The downloaded binary packages are in
+        C:\Users\arsya\AppData\Local\Temp\Rtmpu2v64g\downloaded_packages
+Warning message:
+In file.copy(savedcopy, lib, recursive = TRUE) :
+  problem copying C:\Users\arsya\AppData\Local\R\win-library\4.5\00LOCK\partykit\libs\x64\partykit.dll to C:\Users\arsya\AppData\Local\R\win-library\4.5\partykit\libs\x64\partykit.dll: Permission denied
+> library(partykit)
+Loading required package: grid
+Loading required package: libcoin
+Loading required package: mvtnorm
+Warning messages:
+1: package ‘partykit’ was built under R version 4.5.3 
+2: package ‘libcoin’ was built under R version 4.5.3 
+3: package ‘mvtnorm’ was built under R version 4.5.3 
+> plot(as.party(model))
+Error in valid.charjust(just) : 
+  VECTOR_ELT() can only be applied to a 'list', not a 'character'
+Error: REAL() can only be applied to a 'numeric', not a 'character'
+Error: REAL() can only be applied to a 'numeric', not a 'character'
+Error: VECTOR_ELT() can only be applied to a 'list', not a 'character'
+Error: VECTOR_ELT() can only be applied to a 'list', not a 'character'
+> > > > > install.packages("rpart")
+Warning: package ‘rpart’ is in use and will not be installed
+> install.packages("rpart.plot")
+Warning: package ‘rpart.plot’ is in use and will not be installed
+> model_tree <- rpart(Target_Churn ~ ., data = trainData, method = "class")
+> rpart.plot(model_tree)
